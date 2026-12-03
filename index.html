@@ -317,15 +317,16 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function initials(name){return name.replace(/\([^)]*\)/g,"").split(/\s+/).slice(0,2).map(s=>s[0]||"").join("").toUpperCase()}
 function makePerson(person){
  const li=el("li"),d=el("details","person"),s=el("summary","person-summary"),avatar=el("span","avatar",initials(person.name)),text=el("span","person-text");
- li.dataset.search=(person.name+" "+person.spouse+" "+(person.addedPartners||[]).join(" ")).toLocaleLowerCase();
+ const addedPartnerNames=(person.addedPartners||[]).map(partner=>partner.id?byId(currentFounders,partner.id)?.name||partner.name:partner.name);
+ li.dataset.search=(person.name+" "+person.spouse+" "+addedPartnerNames.join(" ")).toLocaleLowerCase();
  li.dataset.personId=person.id;
  text.append(el("span","person-name",person.name));
- if(person.spouse)text.append(el("span","person-sub","Partner: "+person.spouse));
+ if(person.spouse||addedPartnerNames.length)text.append(el("span","person-sub","Partner: "+(person.spouse||addedPartnerNames.join("; "))));
  else text.append(el("span","person-sub",person.groups.length?"Select to explore":"Select for source"));
  s.append(avatar,text,el("span","chevron","›"));d.append(s);
  const body=el("div","person-body");
  if(person.note)body.append(el("p","small",person.note));
- if(person.addedPartners?.length)body.append(el("p","small","Added partners: "+person.addedPartners.join("; ")));
+ if(addedPartnerNames.length)body.append(el("p","small","Added partners: "+addedPartnerNames.join("; ")));
  body.append(el("p","source","Source: "+person.source));
  if(person.connections?.length){const box=el("div","links");box.append(el("p","","Connected family branches"));for(const link of person.connections){const target=byId(currentFounders,link.id);if(!target)continue;const button=el("button","",link.label+": "+target.name+" — "+target.displayPath.join(" → "));button.type="button";button.addEventListener("click",()=>showPerson(target.id));box.append(button);box.append(el("p","source","Source: "+link.source))}body.append(box)}
  if(person.ancestryLinks?.length){const box=el("div","links");box.append(el("p","","Additional ancestry through the other parent or an earlier inter-family marriage"));for(const link of person.ancestryLinks){const target=byId(currentFounders,link.id);if(!target)continue;const button=el("button","","View "+target.name+"’s branch — "+target.displayPath.join(" → "));button.type="button";button.addEventListener("click",()=>showPerson(target.id));box.append(button);box.append(el("p","source","Via "+link.via+" · "+link.source))}body.append(box)}
@@ -408,7 +409,7 @@ function parentOf(people,id){
  return null;
 }
 function buildTree(updates){
- const tree=structuredClone(originalFounders),seen=new Set();let remaining=updates.slice();
+ const tree=structuredClone(originalFounders),seen=new Set();let remaining=updates.filter(item=>!["rename","partner-rename"].includes(item.type));
  for(const item of updates){if(seen.has(item.id))throw new Error("Duplicate family update ID.");seen.add(item.id)}
  while(remaining.length){
   let progressed=false;const pending=[];
@@ -424,7 +425,7 @@ function buildTree(updates){
     target.otherParentId=other.id;target.otherParentSource=item.sheet+"!A"+item.row;
     (other.connections||(other.connections=[])).push({id:target.id,label:"Child in another branch",source:target.otherParentSource});
    }else if(item.type==="partner"){
-    (target.addedPartners||(target.addedPartners=[])).push(item.name);
+    (target.addedPartners||(target.addedPartners=[])).push({updateId:item.id,id:other?.id||"",name:item.name});
     if(other){
      const source=item.sheet+"!A"+item.row;
      (target.connections||(target.connections=[])).push({id:other.id,label:"Spouse / partner",source});
@@ -446,6 +447,19 @@ function buildTree(updates){
   }
   if(!progressed)throw new Error("Some additions refer to a person not found in this visual. No changes were saved; check the update rows in Excel.");
   remaining=pending;
+ }
+ for(const item of updates.filter(item=>["rename","partner-rename"].includes(item.type)).sort((a,b)=>a.time.localeCompare(b.time)||a.id.localeCompare(b.id))){
+  const person=byId(tree,item.targetId);
+  if(!person)throw new Error("The person to rename was not found in "+item.sheet+" row "+item.row+".");
+  if(item.type==="rename")person.name=item.name;
+  else if(item.extraId==="source"){
+   if(!person.spouse)throw new Error("The original partner text was not found in "+item.sheet+" row "+item.row+".");
+   person.spouse=item.name;
+  }else{
+   const partner=(person.addedPartners||[]).find(entry=>"added:"+entry.updateId===item.extraId);
+   if(!partner||partner.id)throw new Error("The unlinked partner was not found in "+item.sheet+" row "+item.row+".");
+   partner.name=item.name;
+  }
  }
  const people=new Map(),parents=new Map();
  function index(peopleList,primary=null,group=null){
@@ -490,7 +504,7 @@ function applyWorkbook(workbook){
  }
 }
 
-applyWorkbook({updates:[]});
+applyWorkbook({updates:[{"type":"partner-rename","name":"Maaruf Vaheed","targetName":"Md Ma'arof","otherParent":"","id":"e185f4f6-956c-4f0e-ad53-f5eacd3103c3","targetId":"source:[\"Mohideen Pitchai Rawther\",\"Children\",\"Sultan Rawther\",\"Children\",\"Safura Ammal\",\"Children\",\"Jahitha\",\"Children recorded\",\"Faizanah\"]","time":"2026-12-03T06:57:30.864Z","extraId":"source","sheet":"Safura","row":22}]});
 const root=el("ul");function renderTree(){root.replaceChildren();currentFounders.forEach(p=>root.append(makePerson(p)));document.getElementById("tree").replaceChildren(root)}
 renderTree();
 function showPerson(id){
