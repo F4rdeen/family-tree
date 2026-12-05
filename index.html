@@ -5,39 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Our Family Tree</title>
 <style>
-:root{font-family:Georgia,serif;color:#283b35;background:#f4f3ec;line-height:1.55}
+:root{font-family:Georgia,serif;color:#253b33;background:#f4f5ef;line-height:1.55}
 *{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,select{cursor:pointer}
-header{background:#203e34;color:#fff;padding:44px max(24px,calc((100vw - 1200px)/2));}
+header{background:linear-gradient(125deg,#183c31,#315d4a);color:#fff;padding:52px max(24px,calc((100vw - 1200px)/2));}
 .eyebrow{text-transform:uppercase;letter-spacing:.18em;font:700 11px system-ui;color:#c9dcbf}
 h1{font-size:clamp(34px,6vw,58px);letter-spacing:-.04em;margin:8px 0 6px;line-height:1.1}
 header p{max-width:680px;color:#dbe7db;font-size:17px;margin:12px 0}
 main{max-width:1200px;margin:auto;padding:28px 24px 70px}
-.note{background:#fffaf0;border:1px solid #e8d7b4;border-radius:12px;padding:17px 20px;font:14px/1.6 system-ui;color:#5a513f}
+.note{background:#fffaf0;border:1px solid #e8d7b4;border-left:4px solid #c09a5a;border-radius:12px;padding:17px 20px;font:14px/1.6 system-ui;color:#5a513f}
 .nav{display:flex;gap:8px;margin:28px 0 18px;flex-wrap:wrap}
-button,.button{border:1px solid #cbd6c9;background:#fff;color:#294c3c;border-radius:8px;padding:9px 13px;font:600 13px system-ui}
+button,.button{border:1px solid #cbd6c9;background:#fff;color:#294c3c;border-radius:9px;padding:10px 14px;min-height:44px;font:600 13px system-ui;overflow-wrap:anywhere}
 button:hover,.button:hover{background:#edf4ea}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #b27c30;outline-offset:3px}
 .nav button[aria-selected="true"]{background:#315c48;color:white;border-color:#315c48}
 h2{font-size:29px;margin:0 0 6px}h3{margin:0}.subtitle{font:14px/1.6 system-ui;color:#65756b;margin:0 0 20px}
 .tree{padding:10px 0 0}.tree ul{list-style:none;padding-left:28px;margin:0 0 0 20px;border-left:1px solid #9aafa0}
 .tree>ul{padding:0;margin:0;border:0}.tree li{position:relative;padding:0 0 12px 15px}
 .tree>ul>li{padding-left:0}.tree ul ul>li:before{content:"";position:absolute;left:0;top:24px;width:15px;border-top:1px solid #9aafa0}
-details.person{background:#fff;border:1px solid #dce5d8;border-radius:12px;box-shadow:0 3px 12px #203e340a}
+details.person{background:#fff;border:1px solid #dce5d8;border-radius:14px;box-shadow:0 4px 16px #203e340b}
 details.person>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:14px 16px;cursor:pointer}
 details.person>summary::-webkit-details-marker{display:none}.avatar{flex:0 0 38px;height:38px;display:grid;place-items:center;background:#e6efe2;color:#42654a;border-radius:50%;font:700 15px system-ui}
-.person-text{min-width:0;flex:1}.person-name{display:block;font-weight:bold;font-size:17px}.person-sub{display:block;font:13px/1.5 system-ui;color:#67766a}
+.person-text{min-width:0;flex:1;overflow-wrap:anywhere}.person-name{display:block;font-weight:bold;font-size:17px}.person-sub{display:block;font:13px/1.5 system-ui;color:#566b5d}
 .chevron{font:16px system-ui;color:#789181}.person[open]>.person-summary .chevron{transform:rotate(90deg)}
 .person-body{border-top:1px solid #edf1eb;padding:15px}.union{font:13px system-ui;color:#5f6c60;margin:0 0 10px}.union strong{color:#335140}
-.source{font:11px system-ui;color:#74867a}.small{font:13px/1.55 system-ui;color:#66776a}
+.source{font:11px system-ui;color:#5e7164;overflow-wrap:anywhere}.small{font:13px/1.55 system-ui;color:#566b5d;overflow-wrap:anywhere}
 .tools{display:grid;grid-template-columns:1fr 250px;gap:12px;margin:20px 0}
 input,select{width:100%;border:1px solid #cbd7ca;background:#fff;padding:12px;border-radius:8px;color:#283b35;font:14px system-ui}
 .records{display:grid;gap:14px}.record{background:white;border:1px solid #dce5d8;border-radius:12px;padding:18px}
 .record-head{display:flex;justify-content:space-between;align-items:start;gap:15px;margin-bottom:12px}.record h3{font-size:18px}.record small{font:12px/1.5 system-ui;color:#718277}
-.row{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:8px 0}.chip{background:#f2f6ef;border:1px solid #e2eadf;border-radius:8px;padding:8px 10px;max-width:340px;font:13px/1.45 system-ui;overflow-wrap:anywhere}
+.row{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap;margin:8px 0}.chip{background:#f2f6ef;border:1px solid #e2eadf;border-radius:8px;padding:8px 10px;max-width:min(340px,100%);min-width:0;font:13px/1.45 system-ui;overflow-wrap:anywhere}
 .coord{display:block;font:10px system-ui;color:#849487;margin-bottom:3px}.count{font:13px system-ui;color:#66776a;margin:5px 0 15px}
 .empty{background:#fff;border-radius:12px;padding:24px;font:14px system-ui}
 .editor-bar{background:#e8f1e5;border:1px solid #cbdcc6;border-radius:12px;padding:15px 18px;margin:18px 0;font:14px/1.5 system-ui}.editor-actions,.person-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.editor-status{margin:8px 0 0}.error{color:#a12727}.person-actions button{font-size:12px}.links{background:#f4f7ed;border-left:3px solid #a1b995;padding:10px 12px;margin:12px 0}.links p{margin:0 0 7px;font:13px/1.5 system-ui}.links button{display:block;text-align:left;width:100%;margin:5px 0;font-size:12px}.edit-label{display:block;font:600 13px system-ui;margin:14px 0 5px}dialog{border:1px solid #cbd7ca;border-radius:14px;box-shadow:0 15px 50px #0004;max-width:560px;width:calc(100% - 32px);max-height:90vh;overflow:auto;padding:24px}dialog::backdrop{background:#15282088}dialog h2{font-size:24px}dialog form p{font:13px/1.5 system-ui;color:#5a6e60}dialog .editor-actions{justify-content:flex-end;margin-top:20px}
 .foot{font:12px/1.7 system-ui;color:#6d7f72;margin-top:35px;border-top:1px solid #d6e0d4;padding-top:20px}
-@media(max-width:600px){main{padding:22px 15px 55px}.tree ul{padding-left:14px;margin-left:10px}.person-body{padding:10px}.tools{grid-template-columns:1fr}.record-head{display:block}header{padding:34px 20px}.record{padding:14px}}
+@media(max-width:900px){
+ .tree ul ul{padding:0;margin:0;border:0}
+ .tree ul ul>li{padding:0}
+ .tree ul ul>li:before{display:none}
+ .tree ul ul details.person{border:0;border-top:1px solid #dce5d8;border-left:2px solid #b2c8b3;border-radius:0;box-shadow:none}
+ .person-body{padding:0}
+ .person-body>p,.person-body>.links,.person-body>.person-actions{margin:12px 14px}
+ .person-body>ul{width:100%}
+}
+@media(max-width:600px){
+ header{padding:32px 18px 34px}header p{font-size:15px;margin-bottom:0}
+ main{padding:18px 14px 48px}
+ .note{padding:14px 15px;font-size:13px}
+ .editor-bar{padding:14px;margin:14px 0}
+ .nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:22px 0 20px}
+ .nav button{padding:9px 5px;line-height:1.25;font-size:12px}
+ h2{font-size:25px}.subtitle{font-size:13px}
+ .tree{padding-top:2px}.tree>ul>li{padding-bottom:10px}
+ details.person>summary{gap:10px;padding:12px;min-height:64px}
+ .avatar{flex-basis:34px;height:34px;font-size:13px}
+ .person-name{font-size:16px}.person-sub{font-size:12px}
+ .links{padding:10px}.links button{text-align:left}
+ .tools{grid-template-columns:minmax(0,1fr);margin:16px 0}
+ input,select{font-size:16px;min-width:0;min-height:44px}
+ .record-head{display:block}.record{padding:14px}.chip{max-width:100%}
+ dialog{width:calc(100% - 24px);max-height:calc(100dvh - 24px);padding:18px}
+ dialog .editor-actions button{flex:1}
+}
 @media print{.nav,.tools,button{display:none}header{color:#000;background:#fff;padding:10px}header p{color:#333}details{display:block}details>summary{display:block}.record,.person{break-inside:avoid}main{padding:0} }
 </style>
 </head>
